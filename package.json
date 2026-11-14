@@ -1,0 +1,12 @@
+{
+  "name": "ceu-clima",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tests/servidor.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

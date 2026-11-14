@@ -1,5 +1,7 @@
 # Céu · weather
 
+[![CI](https://github.com/GuilhermeBSthyrmer/ceu-clima/actions/workflows/ci.yml/badge.svg)](https://github.com/GuilhermeBSthyrmer/ceu-clima/actions/workflows/ci.yml) [![CodeQL](https://github.com/GuilhermeBSthyrmer/ceu-clima/actions/workflows/codeql.yml/badge.svg)](https://github.com/GuilhermeBSthyrmer/ceu-clima/actions/workflows/codeql.yml)
+
 Weather for any city: now, the next 24 hours and the next 7 days. The page background is **the colour of that city's sky at that moment**: midday blue, sunset orange, night, grey rain. In Portuguese.
 
 **Live:** https://guilhermebsthyrmer.github.io/ceu-clima/
@@ -24,10 +26,22 @@ Weather for any city: now, the next 24 hours and the next 7 days. The page backg
 - Weather icons are an original SVG set coloured by CSS.
 - Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
+## Tests
+
+End-to-end tests with [Playwright](https://playwright.dev/), each scenario run on a desktop and a mobile viewport (Chromium). 7 scenarios with the Open-Meteo APIs mocked by fixtures: the default city, °C to °F, keyboard city search updating the shareable URL, an empty search, saved cities, the error and retry path, and the night sky.
+
+Every push runs the suite on GitHub Actions, together with Lighthouse (accessibility and best practices must score 90 or more) and CodeQL security analysis. Dependabot keeps the dependencies up to date.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Run locally
 
 ```bash
-npx serve .
+npm start   # http://localhost:4180
 ```
 
 ## Structure

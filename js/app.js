@@ -41,7 +41,9 @@
   /* ---------------- previsão ---------------- */
   async function carregar(local) {
     est.local = local;
-    gravar('ceu:ultima', local);
+    // A posição do aparelho nunca vai para o armazenamento do navegador:
+    // só cidades escolhidas na busca (coordenadas de lugares públicos).
+    if (!local.gps) gravar('ceu:ultima', local);
     const url = new URL(location.href);
     url.search = new URLSearchParams({ lat: local.lat.toFixed(4), lon: local.lon.toFixed(4), nome: local.nome, regiao: local.regiao || '' }).toString();
     history.replaceState(null, '', url);
@@ -87,6 +89,7 @@
     document.title = `${est.local.nome} · Céu`;
     const fav = est.favoritas.some((f) => mesmoLugar(f, est.local));
     const b = $('[data-favoritar]');
+    b.hidden = !!est.local.gps; // a posição do aparelho não pode ser salva
     b.setAttribute('aria-pressed', String(fav));
     b.setAttribute('aria-label', fav ? `Tirar ${est.local.nome} das cidades salvas` : `Salvar ${est.local.nome}`);
   }
@@ -385,7 +388,10 @@
     b.classList.add('is-buscando');
     navigator.geolocation.getCurrentPosition((p) => {
       b.classList.remove('is-buscando');
-      carregar({ nome: 'Minha localização', regiao: `${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)}`, lat: p.coords.latitude, lon: p.coords.longitude });
+      // Duas casas decimais (cerca de 1 km) bastam para a previsão e não expõem
+      // a posição exata no link compartilhável.
+      const aprox = (g) => Math.round(g * 100) / 100;
+      carregar({ nome: 'Minha localização', regiao: 'Posição aproximada (cerca de 1 km)', lat: aprox(p.coords.latitude), lon: aprox(p.coords.longitude), gps: true });
     }, (err) => {
       b.classList.remove('is-buscando');
       mostrarErro(err.code === 1 ? 'A permissão de localização foi negada. Você pode buscar a cidade pelo nome.' : 'Não deu para descobrir sua localização. Busque a cidade pelo nome.');

@@ -9,7 +9,7 @@ Weather for any city: now, the next 24 hours and the next 7 days. The page backg
 ## Features
 
 - **City search** with autocomplete from the Open-Meteo geocoding API, built as an accessible combobox (`aria-activedescendant`, arrow keys, Enter, Escape), debounced and with request cancellation.
-- **Use my location** via the Geolocation API, with clear messages when permission is denied.
+- **Use my location** via the Geolocation API, with clear messages when permission is denied. The position is rounded to about 1 km and kept in memory only: it is never written to `localStorage` and cannot be saved as a city.
 - **Sky gradient** computed from the sun's position (minutes from sunrise/sunset, with a golden-hour blend), cloud cover and weather code. Colours transition smoothly through registered CSS custom properties (`@property`), and text switches between light and dark based on the sky's luminance.
 - **Sun arc** showing where the sun (or moon) is now, sunrise, sunset and hours of daylight.
 - **Hour by hour**: temperature curve drawn in SVG over a scrollable strip, rain probability bars, day separators, and a one-line summary ("Rain likely from 1 pm tomorrow").
@@ -28,7 +28,7 @@ Weather for any city: now, the next 24 hours and the next 7 days. The page backg
 
 ## Tests
 
-End-to-end tests with [Playwright](https://playwright.dev/), each scenario run on a desktop and a mobile viewport (Chromium). 7 scenarios with the Open-Meteo APIs mocked by fixtures: the default city, °C to °F, keyboard city search updating the shareable URL, an empty search, saved cities, the error and retry path, and the night sky.
+End-to-end tests with [Playwright](https://playwright.dev/), each scenario run on a desktop and a mobile viewport (Chromium). 8 scenarios with the Open-Meteo APIs mocked by fixtures: the default city, °C to °F, keyboard city search updating the shareable URL, an empty search, saved cities, device location rounded and never stored, the error and retry path, and the night sky.
 
 Every push runs the suite on GitHub Actions, together with Lighthouse (accessibility and best practices must score 90 or more) and CodeQL security analysis. Dependabot keeps the dependencies up to date.
 

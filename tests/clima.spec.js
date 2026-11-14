@@ -143,6 +143,21 @@ test.describe('Céu', () => {
     await expect(page.locator('[data-erro]')).toBeHidden();
   });
 
+  test('minha localização é arredondada e nunca fica gravada', async ({ page, context }) => {
+    await simularApi(page);
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: -23.561414, longitude: -46.655881 });
+    await page.goto('/');
+    await expect(page.locator('[data-cidade]')).toHaveText('São Paulo');
+    await page.getByRole('button', { name: 'Usar minha localização' }).click();
+    await expect(page.locator('[data-cidade]')).toHaveText('Minha localização');
+    await expect(page).toHaveURL(/lat=-23\.5600&lon=-46\.6600/);
+    await expect(page.locator('[data-favoritar]')).toBeHidden();
+    const guardado = await page.evaluate(() => localStorage.getItem('ceu:ultima'));
+    expect(guardado).toContain('São Paulo');
+    expect(guardado).not.toContain('-23.56');
+  });
+
   test('à noite o céu escurece e a lua entra no arco', async ({ page }) => {
     await simularApi(page, { previsao: { hora: '22:00', codigo: 0, temp: 19, nuvens: 0 } });
     await page.goto('/');

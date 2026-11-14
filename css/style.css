@@ -115,6 +115,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .agora__cidade { display: flex; align-items: center; gap: .6rem; }
 .agora h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.02; }
 .estrela { width: 42px; height: 42px; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; cursor: pointer; flex: none; }
+.estrela[hidden] { display: none; }
 .estrela svg { width: 26px; height: 26px; fill: none; stroke: var(--tinta); stroke-width: 1.7; stroke-linejoin: round; transition: transform .35s var(--ease), fill .2s; }
 .estrela:hover svg { transform: scale(1.12) rotate(-8deg); }
 .estrela[aria-pressed="true"] svg { fill: var(--sol); stroke: var(--sol); }

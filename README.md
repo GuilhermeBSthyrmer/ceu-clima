@@ -2,7 +2,7 @@
 
 Weather for any city: now, the next 24 hours and the next 7 days. The page background is **the colour of that city's sky at that moment**: midday blue, sunset orange, night, grey rain. In Portuguese.
 
-**Live:** `https://cururupernatorta.github.io/ceu-clima/` (after GitHub Pages is enabled)
+**Live:** https://guilhermebsthyrmer.github.io/ceu-clima/
 
 ## Features
 

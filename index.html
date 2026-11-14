@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'self'; form-action 'none'">
+  <title>Céu</title>
+  <meta name="description" content="Previsão do tempo de qualquer cidade: agora, nas próximas 24 horas e nos próximos 7 dias. O fundo é a cor do céu de lá, naquela hora.">
+  <meta name="theme-color" content="#2E6FD8">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="carregando">
+<!--
+THESIS: o fundo é o céu da cidade escolhida, naquela hora: azul de meio-dia, laranja de fim de tarde, noite, cinza de chuva; recusa o app de clima com cards brancos e ícone de emoji.
+OWN-WORLD: gradiente de céu calculado pela altura do sol e pela nebulosidade, temperatura em numeral fino gigante, chuva e neve desenhadas em canvas, ícones próprios em traço único.
+STORY: a pessoa busca a cidade, entende em um segundo como está lá fora e decide se leva guarda-chuva hoje ou na quinta.
+FIRST VIEWPORT: busca no topo; nome da cidade, hora local e a temperatura enorme à esquerda; o arco do sol à direita com a posição de agora.
+FORM: o próprio céu.
+-->
+<canvas class="particulas" data-particulas aria-hidden="true"></canvas>
+<a class="skip" href="#agora">Pular para o tempo agora</a>
+
+<header class="topo">
+  <a class="marca" href="./" aria-label="Céu, início">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="13" r="6" class="marca__sol"/><path d="M9 25h14a5 5 0 0 0 0-10 7 7 0 0 0-13.3 1.6A4.2 4.2 0 0 0 9 25z" class="marca__nuvem"/></svg>
+    Céu
+  </a>
+
+  <div class="busca" data-busca>
+    <label class="sr" for="busca-input">Buscar cidade</label>
+    <svg class="busca__lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="busca-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="busca-lista" autocomplete="off" spellcheck="false" placeholder="Buscar cidade">
+    <ul class="busca__lista" id="busca-lista" role="listbox" aria-label="Cidades encontradas" hidden></ul>
+    <p class="busca__status sr" aria-live="polite" data-busca-status></p>
+  </div>
+
+  <div class="topo__acoes">
+    <button type="button" class="redondo" data-local aria-label="Usar minha localização" title="Usar minha localização">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+    </button>
+    <div class="unidade" role="radiogroup" aria-label="Unidade de temperatura">
+      <button type="button" role="radio" aria-checked="true" data-unidade="c">°C</button>
+      <button type="button" role="radio" aria-checked="false" data-unidade="f">°F</button>
+    </div>
+  </div>
+</header>
+
+<nav class="favoritas" aria-label="Cidades salvas" data-favoritas hidden></nav>
+
+<main class="conteudo">
+  <div class="erro" data-erro role="alert" hidden>
+    <p data-erro-texto></p>
+    <button type="button" class="botao" data-tentar>Tentar de novo</button>
+  </div>
+
+  <section class="agora" id="agora" aria-labelledby="cidade-nome">
+    <div class="agora__principal">
+      <div class="agora__cidade">
+        <h1 id="cidade-nome" data-cidade><span class="esqueleto esqueleto--titulo"></span></h1>
+        <button type="button" class="estrela" data-favoritar aria-pressed="false" aria-label="Salvar cidade">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>
+        </button>
+      </div>
+      <p class="agora__local" data-regiao></p>
+      <p class="agora__hora" data-hora></p>
+      <div class="agora__temp">
+        <span class="temp-gigante" data-temp>--</span>
+        <span class="agora__icone" data-icone-agora></span>
+      </div>
+      <p class="agora__cond" data-condicao></p>
+      <p class="agora__extremos" data-extremos></p>
+    </div>
+
+    <figure class="sol" data-sol>
+      <svg viewBox="0 0 320 180" class="sol__svg" aria-hidden="true">
+        <path class="sol__arco" d="M20 160 A140 140 0 0 1 300 160"/>
+        <path class="sol__percorrido" data-sol-percorrido d="M20 160 A140 140 0 0 1 300 160" pathLength="1"/>
+        <line class="sol__horizonte" x1="0" y1="160" x2="320" y2="160"/>
+        <g data-sol-astro><circle r="13" class="sol__astro"/><circle r="22" class="sol__brilho"/></g>
+      </svg>
+      <figcaption class="sol__legenda">
+        <span><small>Nascer</small><b data-nascer>--:--</b></span>
+        <span class="sol__meio" data-luz></span>
+        <span><small>Pôr</small><b data-por>--:--</b></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="painel horas" aria-labelledby="t-horas">
+    <div class="painel__cab">
+      <h2 id="t-horas">Próximas 24 horas</h2>
+      <p class="painel__sub" data-resumo-horas></p>
+    </div>
+    <div class="horas__rolagem" tabindex="0" aria-label="Previsão hora a hora, role para o lado">
+      <div class="horas__trilho" data-horas></div>
+    </div>
+  </section>
+
+  <div class="duas">
+    <section class="painel dias" aria-labelledby="t-dias">
+      <div class="painel__cab"><h2 id="t-dias">Próximos 7 dias</h2></div>
+      <ol class="dias__lista" data-dias></ol>
+    </section>
+
+    <section class="painel detalhes" aria-labelledby="t-det">
+      <div class="painel__cab"><h2 id="t-det">Agora, em detalhe</h2></div>
+      <dl class="detalhes__grade" data-detalhes></dl>
+    </section>
+  </div>
+</main>
+
+<footer class="rodape">
+  <p>Dados de <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0), consultados direto do seu navegador. <span data-atualizado></span></p>
+  <p>Céu é um projeto de portfólio.</p>
+</footer>
+
+<script src="js/tempo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
